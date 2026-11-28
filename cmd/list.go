@@ -24,8 +24,9 @@ import (
 	"fmt"
 	"log"
 
-	kubespace "github.com/kradalby/kubespace/kubespace"
 	"github.com/spf13/cobra"
+
+	kubespace "github.com/kradalby/kubespace/kubespace"
 )
 
 // listCmd represents the list command
