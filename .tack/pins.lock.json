@@ -1,0 +1,34 @@
+{
+  "$declared": {
+    "flake-utils": "github:numtide/flake-utils",
+    "kranix": "github:kradalby/kranix",
+    "nixpkgs": "github:NixOS/nixpkgs/nixpkgs-unstable"
+  },
+  "flake-utils": {
+    "type": "github",
+    "owner": "numtide",
+    "repo": "flake-utils",
+    "rev": "cd489559845d81f673a12885576016c65cbe9363",
+    "narHash": "sha256-o7ey9gEilsxaifqJWnBDlYSKbNWYQYtKwDyXeZU2kaU=",
+    "lastModified": 1794427683,
+    "public": true
+  },
+  "kranix": {
+    "type": "github",
+    "owner": "kradalby",
+    "repo": "kranix",
+    "rev": "41aee31d0f3d98fa0754425356d6c19099e41eda",
+    "narHash": "sha256-1YEKRJBOVYc7r71P/6TscGS83w0YM9SCw2PnsMoeDHc=",
+    "lastModified": 1795901556,
+    "public": true
+  },
+  "nixpkgs": {
+    "type": "github",
+    "owner": "NixOS",
+    "repo": "nixpkgs",
+    "rev": "332be32d7d0c4a8958a51915e145e99171b16107",
+    "narHash": "sha256-GW51Kwk3zVCD7/XRciUxdV0DIG+1RueWLbfdng2Y5Ss=",
+    "lastModified": 1795440876,
+    "public": true
+  }
+}

@@ -1,48 +1,56 @@
 {
   description = "kubespace";
 
-  inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
-    flake-utils.url = "github:numtide/flake-utils";
-    flake-checks.url = "github:kradalby/flake-checks";
-    flake-checks.inputs.nixpkgs.follows = "nixpkgs";
-  };
-
+  # Inputs are tack pins (.tack/pins.toml); `tack update` moves them.
   outputs =
-    { self
-    , nixpkgs
-    , flake-utils
-    , flake-checks
-    , ...
-    }:
-    flake-utils.lib.eachDefaultSystem (
+    { self, ... }@args:
+    let
+      inputs = (import ./.tack) { overrides = args.tackOverrides or { }; };
+      inherit (inputs) nixpkgs flake-utils kranix;
+      kn = kranix.lib;
+      common = pkgs: {
+        inherit pkgs;
+        root = ./.;
+        pname = "kubespace";
+        version = "0.0.1";
+        vendorHash = "sha256-Fl0Wo/KBtuQCGwEpcKk6DV54MHjJ4BcWQb6HgfZqe0U=";
+        goPkg = pkgs.go_1_26;
+      };
+    in
+    {
+      overlays.default = final: _: { kubespace = kn.goBuild (common final); };
+    }
+    # eachDefaultSystem still lists x86_64-darwin, which nixpkgs 26.11 dropped:
+    # evaluating any output for it throws.
+    // flake-utils.lib.eachSystem [ "x86_64-linux" "aarch64-linux" "aarch64-darwin" ] (
       system:
       let
-        pkgs = nixpkgs.legacyPackages.${system};
-        fc = flake-checks.lib;
-        common = {
-          inherit pkgs;
-          root = ./.;
-          pname = "kubespace";
-          version = "0.0.1";
-          vendorHash = "sha256-Fl0Wo/KBtuQCGwEpcKk6DV54MHjJ4BcWQb6HgfZqe0U=";
-          goPkg = pkgs.go_1_26;
+        pkgs = import nixpkgs {
+          inherit system;
+          overlays = [ self.overlays.default ];
         };
+        common' = common pkgs;
       in
       {
-        packages.default = fc.goBuild common;
+        packages.default = pkgs.kubespace;
 
-        formatter = fc.formatter common;
+        formatter = kn.formatter common';
 
         checks = {
-          build = fc.goBuild common;
-          gotest = fc.goTest common;
-          golangci-lint = fc.goLint common;
-          formatting = fc.goFormat common;
+          build = pkgs.kubespace;
+          gotest = kn.goTest common';
+          golangci-lint = kn.goLint common';
+          formatting = kn.goFormat common';
         };
 
         devShells.default = pkgs.mkShell {
-          buildInputs = with pkgs; [ go_1_26 golangci-lint gotestsum gopls gotools ];
+          buildInputs = with pkgs; [
+            go_1_26
+            golangci-lint
+            gotestsum
+            gopls
+            gotools
+          ];
         };
       }
     );
