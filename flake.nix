@@ -14,7 +14,8 @@
         pname = "kubespace";
         version = "0.0.1";
         vendorHash = "sha256-Fl0Wo/KBtuQCGwEpcKk6DV54MHjJ4BcWQb6HgfZqe0U=";
-        goPkg = pkgs.go_1_26;
+        # go.dev's newest Go; nixpkgs lags it.
+        goSource = inputs.go;
       };
     in
     {
@@ -30,6 +31,7 @@
           overlays = [ self.overlays.default ];
         };
         common' = common pkgs;
+        tools = kn.goDevTools common';
       in
       {
         packages.default = pkgs.kubespace;
@@ -44,12 +46,12 @@
         };
 
         devShells.default = pkgs.mkShell {
-          buildInputs = with pkgs; [
-            go_1_26
-            golangci-lint
-            gotestsum
-            gopls
-            gotools
+          packages = [
+            tools.go
+            tools.gopls
+            tools.gotools
+            tools.golangci-lint
+            pkgs.gotestsum
           ];
         };
       }
