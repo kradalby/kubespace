@@ -7,8 +7,9 @@ recomposable = true
 gh = "github:{path}"
 kra = "gh:kradalby/{path}"
 
-# Nested inputs with these names share our pin.
+# Nested inputs with these names share our pin: one nixpkgs, one Go.
 [all_follow]
+go = "go"
 nixpkgs = "nixpkgs"
 flake-utils = "flake-utils"
 systems = "flake-utils/systems"
@@ -21,3 +22,11 @@ url = "gh:numtide/flake-utils"
 
 [inputs.kranix]
 url = "kra:kranix"
+
+# go.dev's newest release; nixpkgs lags it.
+[inputs.go]
+url = "https://go.dev/dl/go{version}.src.tar.gz"
+type = "fixed"
+unpack = "tarball"
+tag = "go{version}"
+tags_from = "gh:golang/go"
